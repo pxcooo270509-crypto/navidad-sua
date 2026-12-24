@@ -36,7 +36,7 @@
             pointer-events: none;
         }
         #snowCanvas { z-index: 1; }
-        #confettiCanvas { z-index: 60; }
+        #confettiCanvas { z-index: 70; }
 
         .twinkle-star {
             position: fixed;
@@ -66,6 +66,108 @@
         @keyframes floatHeart {
             0% { transform: translateY(0) rotate(var(--rot-start, -12deg)) scale(0.95); opacity: 0.14; }
             100% { transform: translateY(-14px) rotate(var(--rot-end, 12deg)) scale(1.08); opacity: 0.32; }
+        }
+
+        /* Intro tipo sobre / carta */
+        #introOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at 50% 35%, rgba(196, 142, 74, 0.18), transparent 55%),
+                        linear-gradient(145deg, #0a1020 0%, #1c142c 55%, #2b1020 100%);
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+        #introOverlay.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 275px;
+            background: linear-gradient(160deg, #f6ebd4 0%, #e7d2a8 100%);
+            border-radius: 16px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 0 0 2px rgba(255, 245, 220, 0.7);
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 1.75rem;
+            color: #3b2820;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 155px;
+            background: linear-gradient(180deg, #edd8b0 0%, #d8ba84 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 3;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
+        }
+
+        .envelope.opening .envelope-flap {
+            transform: rotateX(175deg);
+        }
+
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: linear-gradient(180deg, rgba(253, 247, 234, 0.25) 0%, #e2c897 100%);
+            clip-path: polygon(0 38%, 50% 72%, 100% 38%, 100% 100%, 0 100%);
+            z-index: 2;
+        }
+
+        .letter-peek {
+            position: relative;
+            z-index: 4;
+            text-align: center;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+        }
+
+        .envelope.opening .letter-peek {
+            transform: translateY(-90px) scale(1.06);
+            opacity: 0;
+        }
+
+        .wax-seal-btn {
+            background: radial-gradient(circle at 30% 30%, #d9465a, #8e1b2c);
+            border: 2px solid rgba(255, 224, 155, 0.85);
+            box-shadow: 0 12px 28px rgba(142, 27, 44, 0.55), 0 0 22px rgba(255, 215, 130, 0.3);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .wax-seal-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 16px 34px rgba(217, 70, 90, 0.7), 0 0 28px rgba(255, 225, 150, 0.5);
+        }
+
+        /* Animación de entrada de la página */
+        #appContent {
+            opacity: 0;
+            transform: translateY(28px) scale(0.98);
+            transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #appContent.revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
         }
 
         .parchment-card {
@@ -128,107 +230,202 @@
             transform: translateY(-2px);
             box-shadow: 0 14px 32px rgba(184, 50, 68, 0.6), 0 0 18px rgba(255, 215, 140, 0.35);
         }
+
+        /* Animación de cositas saliendo al abrir regalo */
+        .gift-burst-item {
+            position: fixed;
+            z-index: 65;
+            pointer-events: none;
+            font-size: var(--size, 1.6rem);
+            left: 50%;
+            top: 50%;
+            animation: burstOut var(--dur, 1.8s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstOut {
+            0% {
+                transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, -180px))) scale(1.25) rotate(var(--rot, 180deg));
+                opacity: 0;
+            }
+        }
+
+        .gift-pop-card {
+            animation: popCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes popCard {
+            0% { transform: scale(0.65) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
     </style>
 </head>
 <body class="relative antialiased selection:bg-amber-200 selection:text-stone-900">
 
     <div id="starsContainer" aria-hidden="true"></div>
     <div id="heartsContainer" aria-hidden="true"></div>
+    <div id="burstContainer" aria-hidden="true"></div>
     <canvas id="snowCanvas"></canvas>
     <canvas id="confettiCanvas"></canvas>
 
-    <!-- Audio local -->
+    <!-- Audio local (inicia desde la intro al 50%) -->
     <audio id="bgMusic" src="./assets/musica.mp3" loop preload="metadata"></audio>
 
-    <!-- Barra superior -->
-    <header class="relative z-20 max-w-6xl mx-auto px-4 pt-5 flex flex-wrap justify-end items-center gap-2">
-        <button id="musicBtn" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer">
-            <span>🎵</span>
-            <span id="musicLabel">Música</span>
-        </button>
-        <button id="langToggle" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer">
-            <span>🌐</span>
-            <span id="langLabel">한국어로 보기 (Coreano)</span>
-        </button>
-    </header>
-
-    <!-- Contenido principal -->
-    <main class="relative z-10 max-w-6xl mx-auto px-4 pt-6 pb-16 flex flex-col items-center">
-        <div class="text-center mb-8 sm:mb-10 max-w-2xl">
-            <p id="subtitleText" class="text-amber-200/90 text-sm sm:text-base tracking-widest uppercase mb-2 font-medium">Para alguien muy especial</p>
-            <h1 id="mainTitle" class="font-script text-5xl sm:text-6xl md:text-7xl text-amber-100 drop-shadow-[0_4px_18px_rgba(255,220,140,0.35)] leading-tight">Feliz Navidad</h1>
-            <div class="mt-3 flex items-center justify-center gap-3 text-amber-300/70">
-                <span class="h-px w-12 bg-gradient-to-r from-transparent to-amber-300/60"></span>
-                <span class="text-sm">❄</span>
-                <span class="h-px w-12 bg-gradient-to-l from-transparent to-amber-300/60"></span>
-            </div>
-        </div>
-
-        <div class="w-full relative flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8 xl:gap-10">
-            <!-- Polaroids IZQUIERDA -->
-            <div class="grid grid-cols-2 lg:flex lg:flex-col gap-4 lg:gap-10 w-full max-w-sm lg:w-44 xl:w-48 shrink-0">
-                <div class="polaroid pos-1 w-full lg:z-20" onclick="openPhotoModal('./assets/foto1.png')">
-                    <div class="washi-tape red"></div>
-                    <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto1.png" alt="Foto 1" class="w-full h-full object-cover">
-                    </div>
-                </div>
-                <div class="polaroid pos-2 w-full lg:z-20" onclick="openPhotoModal('./assets/foto2.png')">
-                    <div class="washi-tape"></div>
-                    <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto2.png" alt="Foto 2" class="w-full h-full object-cover">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Carta CENTRAL -->
-            <article class="parchment-card rounded-2xl p-6 sm:p-10 md:p-12 max-w-2xl w-full relative z-10 text-left">
-                <h2 id="letterHeading" class="font-serif-title text-2xl sm:text-3xl text-amber-900 mb-6 italic text-center">Para 수아</h2>
-                <div id="letterBody" class="space-y-4 text-stone-700 text-sm sm:text-base leading-relaxed sm:leading-loose">
-                    <p>Hola suu, si esto es una carta o algo así ㅋㅋㅋ espero no te aburras mucho jajaj.</p>
-                    <p>Para ser sincero, no recuerdo bien el día que nos hablamos por primera vez :’, pero me encantaría saberlo de verdad; pero quizás no recuerde bien, puede ser porque lo que más recuerdo son los momentos contigo desde que nos conocimos. Todo pasó tan rápido, pero pudimos conocernos; de verdad pasó tan rápido que no sé cómo te convertiste en alguien tan importante para mí, solo fue desde que no dejamos de hablar y yo empecé a sentir que me entendías a mí y querías escucharme jaja, y eso me gustó, aunque quizás a veces podía aburrirte, no sé, pero lo que sé es que yo lo pasaba muy bien contigo contándote de todo y, sobre todo, que tú me diste tu apoyo y eso de verdad que me encantó. Sinceramente, acordarme de lo que tú me decías me motivaba mucho en esos días donde sentía que no podía más y sentía cansancio; tú me ayudaste a no decaer, porque fue muy difícil para mí poder mantener la competencia, ese equipo, y sin embargo tuve oportunidades gracias a que me mantuve, gracias a ti.</p>
-                    <p>Para mí tú eres la que más me entiende, por eso casi no dudo en contarte lo que me pasó jaja; a veces soy muy hablador, pero sinceramente me gusta serlo contigo. Gracias, muchas gracias c:<br>Y bueno, a pesar de las cosas que pasaron, seguimos aquí soportándonos, pero sobre todo creando recuerdos juntos.</p>
-                    <p>Quiero agradecer por todo de verdad; seguro te sorprende que haga esto jaja, pero lo quería hacer porque de verdad eres muy especial para mí, de verdad, y no te sientas mal si tú no me diste algo o sientes que no das nada; para mí es suficiente que tú leas esto y sigas conmigo a pesar de las cosas malas que pasaron.</p>
-                    <p>Yo quiero seguir contigo hasta que Dios y el destino lo decidan, pero que los problemas no lo hagan, porque los problemas siempre tendrán solución.</p>
-                    <p>Gracias por todo. Te quiero mucho.</p>
-                    <p>Feliz Navidad, que hayas pasado un bonito día y cuídate como siempre; siempre te deseo cosas buenas c:</p>
-                    <p>Y espero que te guste tu regalo.</p>
-                </div>
-                <div class="mt-8 pt-6 border-t border-amber-700/15 flex flex-col items-center gap-4">
-                    <button id="giftBtn" type="button" class="gift-btn px-6 py-3 rounded-full text-amber-50 font-semibold text-sm sm:text-base flex items-center gap-2 cursor-pointer">
-                        <span>🎁</span>
-                        <span id="giftBtnText">Abrir mi regalo</span>
+    <!-- Intro tipo carta / sobre -->
+    <section id="introOverlay" aria-label="Abrir carta">
+        <div class="envelope-wrapper">
+            <div id="envelopeBox" class="envelope">
+                <div class="envelope-flap"></div>
+                <div class="envelope-pocket"></div>
+                <div class="letter-peek">
+                    <p id="introTag" class="text-xs uppercase tracking-[0.22em] text-amber-900/75 font-semibold mb-1">Navidad · 2026</p>
+                    <h2 id="introTitle" class="font-script text-4xl text-amber-950 mb-2">Para 수아</h2>
+                    <p id="introSub" class="text-xs sm:text-sm text-stone-700 mb-5">Tienes una carta esperando...</p>
+                    <button id="openEnvelopeBtn" type="button" class="wax-seal-btn px-6 py-3 rounded-full text-amber-50 font-semibold text-sm flex items-center gap-2 mx-auto cursor-pointer">
+                        <span>✉️</span>
+                        <span id="openEnvelopeLabel">Abrir carta</span>
                     </button>
                 </div>
-            </article>
+            </div>
+        </div>
+    </section>
 
-            <!-- Polaroids DERECHA -->
-            <div class="grid grid-cols-2 lg:flex lg:flex-col gap-4 lg:gap-10 w-full max-w-sm lg:w-44 xl:w-48 shrink-0">
-                <div class="polaroid pos-3 w-full lg:z-20" onclick="openPhotoModal('./assets/foto3.png')">
-                    <div class="washi-tape"></div>
-                    <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto3.png" alt="Foto 3" class="w-full h-full object-cover">
+    <!-- Contenido principal -->
+    <div id="appContent">
+        <!-- Barra superior -->
+        <header class="relative z-20 max-w-6xl mx-auto px-4 pt-5 flex flex-wrap justify-end items-center gap-2">
+            <button id="musicBtn" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer">
+                <span>🎵</span>
+                <span id="musicLabel">Pausar (50%)</span>
+            </button>
+            <button id="langToggle" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer">
+                <span>🌐</span>
+                <span id="langLabel">한국어로 보기 (Coreano)</span>
+            </button>
+        </header>
+
+        <main class="relative z-10 max-w-6xl mx-auto px-4 pt-6 pb-16 flex flex-col items-center">
+            <div class="text-center mb-8 sm:mb-10 max-w-2xl">
+                <p id="subtitleText" class="text-amber-200/90 text-sm sm:text-base tracking-widest uppercase mb-2 font-medium">Para alguien muy especial</p>
+                <h1 id="mainTitle" class="font-script text-5xl sm:text-6xl md:text-7xl text-amber-100 drop-shadow-[0_4px_18px_rgba(255,220,140,0.35)] leading-tight">Feliz Navidad</h1>
+                <div class="mt-3 flex items-center justify-center gap-3 text-amber-300/70">
+                    <span class="h-px w-12 bg-gradient-to-r from-transparent to-amber-300/60"></span>
+                    <span class="text-sm">❄</span>
+                    <span class="h-px w-12 bg-gradient-to-l from-transparent to-amber-300/60"></span>
+                </div>
+            </div>
+
+            <div class="w-full relative flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8 xl:gap-10">
+                <!-- Polaroids IZQUIERDA -->
+                <div class="grid grid-cols-2 lg:flex lg:flex-col gap-4 lg:gap-10 w-full max-w-sm lg:w-44 xl:w-48 shrink-0">
+                    <div class="polaroid pos-1 w-full lg:z-20" onclick="openPhotoModal('./assets/foto1.png')">
+                        <div class="washi-tape red"></div>
+                        <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
+                            <img src="./assets/foto1.png" alt="Foto 1" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="polaroid pos-2 w-full lg:z-20" onclick="openPhotoModal('./assets/foto2.png')">
+                        <div class="washi-tape"></div>
+                        <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
+                            <img src="./assets/foto2.png" alt="Foto 2" class="w-full h-full object-cover">
+                        </div>
                     </div>
                 </div>
-                <div class="polaroid pos-4 w-full lg:z-20" onclick="openPhotoModal('./assets/foto4.png')">
-                    <div class="washi-tape red"></div>
-                    <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto4.png" alt="Foto 4" class="w-full h-full object-cover">
+
+                <!-- Carta CENTRAL -->
+                <article class="parchment-card rounded-2xl p-6 sm:p-10 md:p-12 max-w-2xl w-full relative z-10 text-left">
+                    <h2 id="letterHeading" class="font-serif-title text-2xl sm:text-3xl text-amber-900 mb-6 italic text-center">Para 수아</h2>
+                    <div id="letterBody" class="space-y-4 text-stone-700 text-sm sm:text-base leading-relaxed sm:leading-loose">
+                        <p>Hola suu, si esto es una carta o algo así ㅋㅋㅋ espero no te aburras mucho jajaj.</p>
+                        <p>Para ser sincero, no recuerdo bien el día que nos hablamos por primera vez :’, pero me encantaría saberlo de verdad; pero quizás no recuerde bien, puede ser porque lo que más recuerdo son los momentos contigo desde que nos conocimos. Todo pasó tan rápido, pero pudimos conocernos; de verdad pasó tan rápido que no sé cómo te convertiste en alguien tan importante para mí, solo fue desde que no dejamos de hablar y yo empecé a sentir que me entendías a mí y querías escucharme jaja, y eso me gustó, aunque quizás a veces podía aburrirte, no sé, pero lo que sé es que yo lo pasaba muy bien contigo contándote de todo y, sobre todo, que tú me diste tu apoyo y eso de verdad que me encantó. Sinceramente, acordarme de lo que tú me decías me motivaba mucho en esos días donde sentía que no podía más y sentía cansancio; tú me ayudaste a no decaer, porque fue muy difícil para mí poder mantener la competencia, ese equipo, y sin embargo tuve oportunidades gracias a que me mantuve, gracias a ti.</p>
+                        <p>Para mí tú eres la que más me entiende, por eso casi no dudo en contarte lo que me pasó jaja; a veces soy muy hablador, pero sinceramente me gusta serlo contigo. Gracias, muchas gracias c:<br>Y bueno, a pesar de las cosas que pasaron, seguimos aquí soportándonos, pero sobre todo creando recuerdos juntos.</p>
+                        <p>Quiero agradecer por todo de verdad; seguro te sorprende que haga esto jaja, pero lo quería hacer porque de verdad eres muy especial para mí, de verdad, y no te sientas mal si tú no me diste algo o sientes que no das nada; para mí es suficiente que tú leas esto y sigas conmigo a pesar de las cosas malas que pasaron.</p>
+                        <p>Yo quiero seguir contigo hasta que Dios y el destino lo decidan, pero que los problemas no lo hagan, porque los problemas siempre tendrán solución.</p>
+                        <p>Gracias por todo. Te quiero mucho.</p>
+                        <p>Feliz Navidad, que hayas pasado un bonito día y cuídate como siempre; siempre te deseo cosas buenas c:</p>
+                        <p>Y espero que te guste tu regalo.</p>
+                    </div>
+
+                    <!-- Postdata -->
+                    <div id="postscriptBox" class="mt-6 pt-4 border-t border-dashed border-amber-800/25 text-stone-600 text-xs sm:text-sm italic leading-relaxed">
+                        <span class="font-semibold not-italic text-amber-900">P.D.:</span> Lo estaba preparando para enviartelo antes y que esperes para la hora de navidad pero me dormi y no pude terminarlo :( Pero espero te haya gustado mucho c:!
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-amber-700/15 flex flex-col items-center gap-4">
+                        <button id="giftBtn" type="button" class="gift-btn px-6 py-3 rounded-full text-amber-50 font-semibold text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                            <span>🎁</span>
+                            <span id="giftBtnText">Abrir mi regalo</span>
+                        </button>
+                    </div>
+                </article>
+
+                <!-- Polaroids DERECHA -->
+                <div class="grid grid-cols-2 lg:flex lg:flex-col gap-4 lg:gap-10 w-full max-w-sm lg:w-44 xl:w-48 shrink-0">
+                    <div class="polaroid pos-3 w-full lg:z-20" onclick="openPhotoModal('./assets/foto3.png')">
+                        <div class="washi-tape"></div>
+                        <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
+                            <img src="./assets/foto3.png" alt="Foto 3" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="polaroid pos-4 w-full lg:z-20" onclick="openPhotoModal('./assets/foto4.png')">
+                        <div class="washi-tape red"></div>
+                        <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
+                            <img src="./assets/foto4.png" alt="Foto 4" class="w-full h-full object-cover">
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 
-    <!-- Modal Regalo -->
+    <!-- Modal Regalo (Códigos de Roblox) -->
     <div id="giftModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="closeGiftModal()">
-        <div class="parchment-card rounded-2xl max-w-md w-full p-6 text-center relative" onclick="event.stopPropagation()">
-            <p class="text-5xl mb-3">🎄</p>
-            <h3 id="modalTitle" class="font-serif-title text-2xl text-amber-900 mb-2">Para 수아</h3>
-            <p id="modalText" class="text-stone-700 text-sm sm:text-base leading-relaxed mb-5">
-                Gracias por estar ahí y por cada recuerdo. ¡Feliz Navidad! 🫰
+        <div class="parchment-card gift-pop-card rounded-2xl max-w-md w-full p-6 text-center relative" onclick="event.stopPropagation()">
+            <div class="text-4xl mb-1">🎄✨</div>
+            <div class="flex justify-center gap-2 text-xl mb-2">
+                <span>🎮</span><span>🎁</span><span>🫰</span><span>⭐</span><span>🎀</span>
+            </div>
+            <h3 id="modalTitle" class="font-serif-title text-2xl text-amber-900 mb-1">Códigos de Roblox</h3>
+            <p id="modalText" class="text-stone-700 text-sm font-medium mb-4">
+                espero te guste y es un poquito de lo que te mereces
             </p>
-            <button type="button" onclick="closeGiftModal()" class="px-5 py-2 rounded-full bg-amber-900 text-amber-50 text-sm font-medium cursor-pointer">
+
+            <div class="space-y-2.5 text-left mb-4">
+                <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
+                    <code id="code1" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">XMVME-CDQZC-8WL95</code>
+                    <button type="button" onclick="copyCode('XMVME-CDQZC-8WL95', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                        Copiar
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
+                    <code id="code2" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">3TV9G-23ZWJ-V6LZZ</code>
+                    <button type="button" onclick="copyCode('3TV9G-23ZWJ-V6LZZ', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                        Copiar
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 mb-3">
+                <button type="button" onclick="copyBothCodes(this)" class="w-full sm:w-auto px-4 py-2 rounded-full bg-amber-800/15 hover:bg-amber-800/25 text-amber-950 border border-amber-900/25 text-xs font-semibold cursor-pointer transition">
+                    📋 Copiar ambos
+                </button>
+                <a href="https://www.roblox.com/redeem" target="_blank" rel="noopener noreferrer" class="gift-btn w-full sm:w-auto px-4 py-2 rounded-full text-amber-50 text-xs font-semibold text-center">
+                    🔗 Canjear en Roblox
+                </a>
+            </div>
+
+            <p id="modalFootnote" class="text-stone-600 text-xs italic leading-relaxed mb-4">
+                ( Ojala no me lo rechazes, espero te guste, por ahora solo puedo darte esto :) )
+            </p>
+
+            <button type="button" onclick="closeGiftModal()" class="px-5 py-2 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-50 text-xs sm:text-sm font-medium cursor-pointer transition">
                 Cerrar
             </button>
         </div>
@@ -240,6 +437,7 @@
     </div>
 
     <script>
+        // Estrellas
         const starsContainer = document.getElementById('starsContainer');
         for (let i = 0; i < 65; i++) {
             const star = document.createElement('div');
@@ -253,6 +451,7 @@
             starsContainer.appendChild(star);
         }
 
+        // Corazones flotantes
         const heartsContainer = document.getElementById('heartsContainer');
         const heartPositions = [
             {t: 12, l: 6, s: 1.6}, {t: 18, l: 88, s: 1.9}, {t: 42, l: 4, s: 1.4},
@@ -268,6 +467,7 @@
             heartsContainer.appendChild(h);
         });
 
+        // Nieve
         const canvas = document.getElementById('snowCanvas');
         const ctx = canvas.getContext('2d');
         let width, height, flakes = [];
@@ -295,6 +495,118 @@
         }
         drawSnow();
 
+        // Confeti en canvas para el regalo
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimId = null;
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfetti); resizeConfetti();
+
+        function launchConfetti() {
+            const colors = ['#ffd166', '#ef476f', '#ffe8a3', '#ffffff', '#f4a261', '#ff8fab'];
+            confettiPieces = [];
+            for (let i = 0; i < 120; i++) {
+                confettiPieces.push({
+                    x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+                    y: window.innerHeight / 2 + (Math.random() - 0.5) * 60,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 0.85) * 15,
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    gravity: 0.32,
+                    alpha: 1
+                });
+            }
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            function renderConfetti() {
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                let alive = false;
+                confettiPieces.forEach(p => {
+                    if (p.alpha <= 0.02) return;
+                    alive = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.vx *= 0.99;
+                    p.rot += p.vRot;
+                    if (p.y > confettiCanvas.height - 20) p.alpha -= 0.04;
+                    cCtx.save();
+                    cCtx.globalAlpha = Math.max(0, p.alpha);
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate((p.rot * Math.PI) / 180);
+                    cCtx.fillStyle = p.color;
+                    cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    cCtx.restore();
+                });
+                if (alive) confettiAnimId = requestAnimationFrame(renderConfetti);
+                else cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+            renderConfetti();
+        }
+
+        function launchGiftBurst() {
+            const burstContainer = document.getElementById('burstContainer');
+            const icons = ['✨', '❄️', '🫰', '🎄', '⭐', '🎀', '💖', '🍬'];
+            for (let i = 0; i < 26; i++) {
+                const el = document.createElement('span');
+                el.className = 'gift-burst-item';
+                el.textContent = icons[i % icons.length];
+                const angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.3;
+                const dist = 120 + Math.random() * 190;
+                el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                el.style.setProperty('--ty', Math.sin(angle) * dist - 40 + 'px');
+                el.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+                el.style.setProperty('--size', (Math.random() * 1.1 + 1.2) + 'rem');
+                el.style.setProperty('--dur', (Math.random() * 0.8 + 1.3).toFixed(2) + 's');
+                burstContainer.appendChild(el);
+                setTimeout(() => el.remove(), 2200);
+            }
+            launchConfetti();
+        }
+
+        // Copiar códigos
+        async function copyTextToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                return ok;
+            }
+        }
+
+        async function copyCode(code, btn) {
+            const ok = await copyTextToClipboard(code);
+            if (!btn) return;
+            const prev = btn.textContent;
+            btn.textContent = ok ? '¡Copiado!' : 'Error';
+            setTimeout(() => { btn.textContent = prev; }, 1600);
+        }
+
+        async function copyBothCodes(btn) {
+            const text = 'XMVME-CDQZC-8WL95\n3TV9G-23ZWJ-V6LZZ';
+            const ok = await copyTextToClipboard(text);
+            if (!btn) return;
+            const prev = btn.textContent;
+            btn.textContent = ok ? '✅ Ambos copiados' : 'Error';
+            setTimeout(() => { btn.textContent = prev; }, 1800);
+        }
+
+        // Idiomas
         const esBodyHTML = `
             <p>Hola suu, si esto es una carta o algo así ㅋㅋㅋ espero no te aburras mucho jajaj.</p>
             <p>Para ser sincero, no recuerdo bien el día que nos hablamos por primera vez :’, pero me encantaría saberlo de verdad; pero quizás no recuerde bien, puede ser porque lo que más recuerdo son los momentos contigo desde que nos conocimos. Todo pasó tan rápido, pero pudimos conocernos; de verdad pasó tan rápido que no sé cómo te convertiste en alguien tan importante para mí, solo fue desde que no dejamos de hablar y yo empecé a sentir que me entendías a mí y querías escucharme jaja, y eso me gustó, aunque quizás a veces podía aburrirte, no sé, pero lo que sé es que yo lo pasaba muy bien contigo contándote de todo y, sobre todo, que tú me diste tu apoyo y eso de verdad que me encantó. Sinceramente, acordarme de lo que tú me decías me motivaba mucho en esos días donde sentía que no podía más y sentía cansancio; tú me ayudaste a no decaer, porque fue muy difícil para mí poder mantener la competencia, ese equipo, y sin embargo tuve oportunidades gracias a que me mantuve, gracias a ti.</p>
@@ -317,6 +629,9 @@
             <p>그리고 네 선물 마음에 들었으면 좋겠어.</p>
         `;
 
+        const esPostscript = `<span class="font-semibold not-italic text-amber-900">P.D.:</span> Lo estaba preparando para enviartelo antes y que esperes para la hora de navidad pero me dormi y no pude terminarlo :( Pero espero te haya gustado mucho c:!`;
+        const koPostscript = `<span class="font-semibold not-italic text-amber-900">추신:</span> 크리스마스 시간에 맞춰서 미리 보내려고 준비하고 있었는데 잠들어 버려서 다 못 끝냈어 :( 그래도 많이 마음에 들었으면 좋겠어 c:!`;
+
         let isKorean = false;
         document.getElementById('langToggle').addEventListener('click', () => {
             isKorean = !isKorean;
@@ -325,45 +640,72 @@
             document.getElementById('mainTitle').textContent = isKorean ? '메리 크리스마스' : 'Feliz Navidad';
             document.getElementById('letterHeading').textContent = 'Para 수아';
             document.getElementById('letterBody').innerHTML = isKorean ? koBodyHTML : esBodyHTML;
+            document.getElementById('postscriptBox').innerHTML = isKorean ? koPostscript : esPostscript;
             document.getElementById('giftBtnText').textContent = isKorean ? '선물 열어보기' : 'Abrir mi regalo';
+            document.getElementById('modalTitle').textContent = isKorean ? '로블록스 코드' : 'Códigos de Roblox';
             document.getElementById('modalText').textContent = isKorean
-                ? '함께해 줘서 고맙고 모든 추억이 소중해. 메리 크리스마스! 🫰'
-                : 'Gracias por estar ahí y por cada recuerdo. ¡Feliz Navidad! 🫰';
+                ? '마음에 들었으면 좋겠어. 네가 받을 자격이 있는 것 중 아주 작은 부분이야.'
+                : 'espero te guste y es un poquito de lo que te mereces';
         });
 
+        // Audio al 50%
         const bgMusic = document.getElementById('bgMusic');
+        bgMusic.volume = 0.5;
         const musicBtn = document.getElementById('musicBtn');
         const musicLabel = document.getElementById('musicLabel');
         let isPlaying = false;
 
-        async function toggleMusic(forcePlay = false) {
+        async function playMusicAtHalfVolume() {
             try {
-                if (!isPlaying || forcePlay) {
-                    await bgMusic.play();
-                    isPlaying = true;
-                    musicLabel.textContent = 'Pausar';
-                } else {
-                    bgMusic.pause();
-                    isPlaying = false;
-                    musicLabel.textContent = 'Música';
-                }
+                bgMusic.volume = 0.5;
+                await bgMusic.play();
+                isPlaying = true;
+                musicLabel.textContent = 'Pausar (50%)';
             } catch (e) {
-                musicLabel.textContent = 'Toca para audio';
+                isPlaying = false;
+                musicLabel.textContent = 'Música (50%)';
             }
         }
-        musicBtn.addEventListener('click', () => toggleMusic(false));
 
+        musicBtn.addEventListener('click', async () => {
+            if (!isPlaying) {
+                await playMusicAtHalfVolume();
+            } else {
+                bgMusic.pause();
+                isPlaying = false;
+                musicLabel.textContent = 'Música (50%)';
+            }
+        });
+
+        // Intro: abre el sobre, inicia música al 50% y revela la carta
+        const introOverlay = document.getElementById('introOverlay');
+        const envelopeBox = document.getElementById('envelopeBox');
+        const appContent = document.getElementById('appContent');
+
+        document.getElementById('openEnvelopeBtn').addEventListener('click', async () => {
+            envelopeBox.classList.add('opening');
+            await playMusicAtHalfVolume();
+            launchConfetti();
+            setTimeout(() => {
+                introOverlay.classList.add('hide');
+                appContent.classList.add('revealed');
+            }, 680);
+        });
+
+        // Modal regalo
         const giftModal = document.getElementById('giftModal');
         document.getElementById('giftBtn').addEventListener('click', async () => {
             giftModal.classList.remove('hidden');
             giftModal.classList.add('flex');
-            if (!isPlaying) await toggleMusic(true);
+            launchGiftBurst();
+            if (!isPlaying) await playMusicAtHalfVolume();
         });
         function closeGiftModal() {
             giftModal.classList.add('hidden');
             giftModal.classList.remove('flex');
         }
 
+        // Modal foto
         const photoModal = document.getElementById('photoModal');
         const photoModalImg = document.getElementById('photoModalImg');
         function openPhotoModal(src) {
