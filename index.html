@@ -434,15 +434,15 @@
 
             <div class="space-y-2.5 text-left mb-4">
                 <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
-                    <code id="code1" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">NONE5</code>
-                    <button type="button" onclick="copyCode('none', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                    <code id="code1" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">NONE</code>
+                    <button type="button" onclick="copyCode('NONE', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
                         Copiar
                     </button>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
                     <code id="code2" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">NONE</code>
-                    <button type="button" onclick="copyCode('none', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                    <button type="button" onclick="copyCode('NONE', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
                         Copiar
                     </button>
                 </div>
@@ -634,7 +634,7 @@
         }
 
         async function copyBothCodes(btn) {
-            const text = 'none';
+            const text = 'NONE\nNONE';
             const ok = await copyTextToClipboard(text);
             if (!btn) return;
             const prev = btn.textContent;
@@ -645,7 +645,7 @@
         // Playlist de 3 canciones en loop al 50% + notificación
         const playlist = [
             { src: './assets/musica.mp3', title: 'Eres tu - Gonzalo Genek' },
-            { src: './assets/musica2.mp3', title: "Hecha Pa' Mí - Grupo Frontera" },
+            { src: './assets/musica2.mp3', title: "Aquel Nap ZzZz - Rauw Alejandro" },
             { src: './assets/musica3.mp3', title: 'El Burrito de Belen' }
         ];
 
@@ -853,7 +853,7 @@
                 trapEmoji.textContent = '⏳';
                 trapStep.textContent = isKorean ? '카운트다운' : 'Contador';
                 trapTitle.textContent = countdownValues[0];
-                trapSub.textContent = isKorean ? '살짝만 기다려줘...' : 'Un poquito lento...';
+                trapSub.textContent = isKorean ? '선물 불러오는 중!...' : 'Cargando Regalo!...';
                 trapPrimaryBtn.classList.add('hidden');
                 trapSecondaryBtn.classList.add('hidden');
 
@@ -866,7 +866,7 @@
                         setTrapStage('stillThere');
                         renderTrapStage();
                     }
-                }, 900);
+                }, 1200);
             } else if (trapStage === 'stillThere') {
                 trapEmoji.textContent = '👀';
                 trapStep.textContent = isKorean ? '확인' : 'Checkpoint';
@@ -879,7 +879,7 @@
                 trapEmoji.textContent = '👋';
                 trapStep.textContent = isKorean ? '종료' : 'Cerrando';
                 trapTitle.textContent = isKorean ? '오키, 잘 가' : 'Oki, chau';
-                trapSub.textContent = isKorean ? '다시 열면 처음부터 시작할게.' : 'Cuando vuelvas a abrir, empezamos de nuevo.';
+                trapSub.textContent = isKorean ? '언제든 편하게 들어오세요 c:' : 'Entra cuando quieras c:';
                 trapPrimaryBtn.classList.add('hidden');
                 setTimeout(() => {
                     if (trapStage === 'bye') {
