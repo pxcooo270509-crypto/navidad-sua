@@ -68,6 +68,23 @@
             100% { transform: translateY(-14px) rotate(var(--rot-end, 12deg)) scale(1.08); opacity: 0.32; }
         }
 
+        /* Notificación pequeña de canción */
+        #nowPlayingToast {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 65;
+            max-width: calc(100vw - 36px);
+            opacity: 0;
+            transform: translateY(14px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #nowPlayingToast.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
         /* Intro tipo sobre / carta */
         #introOverlay {
             position: fixed;
@@ -274,8 +291,17 @@
     <canvas id="snowCanvas"></canvas>
     <canvas id="confettiCanvas"></canvas>
 
-    <!-- Audio local (inicia desde la intro al 50%) -->
-    <audio id="bgMusic" src="./assets/musica.mp3" loop preload="metadata"></audio>
+    <!-- Audio local (playlist de 3 canciones en loop al 50%) -->
+    <audio id="bgMusic" src="./assets/musica.mp3" preload="metadata"></audio>
+
+    <!-- Notificación flotante de canción -->
+    <div id="nowPlayingToast" class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#161224]/90 backdrop-blur-md border border-amber-200/35 text-amber-100 shadow-2xl text-xs sm:text-sm">
+        <span class="text-base">🎶</span>
+        <div class="leading-tight">
+            <p id="toastPrefix" class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Reproduciendo</p>
+            <p id="toastSongTitle" class="font-medium text-amber-50">Eres tu - Gonzalo Genek</p>
+        </div>
+    </div>
 
     <!-- Intro tipo carta / sobre -->
     <section id="introOverlay" aria-label="Abrir carta">
@@ -284,7 +310,6 @@
                 <div class="envelope-flap"></div>
                 <div class="envelope-pocket"></div>
                 <div class="letter-peek">
-                    <p id="introTag" class="text-xs uppercase tracking-[0.22em] text-amber-900/75 font-semibold mb-1">Navidad · 2026</p>
                     <h2 id="introTitle" class="font-script text-4xl text-amber-950 mb-2">Para 수아</h2>
                     <p id="introSub" class="text-xs sm:text-sm text-stone-700 mb-5">Tienes una carta esperando...</p>
                     <button id="openEnvelopeBtn" type="button" class="wax-seal-btn px-6 py-3 rounded-full text-amber-50 font-semibold text-sm flex items-center gap-2 mx-auto cursor-pointer">
@@ -303,6 +328,10 @@
             <button id="musicBtn" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer">
                 <span>🎵</span>
                 <span id="musicLabel">Pausar (50%)</span>
+            </button>
+            <button id="nextTrackBtn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer" title="Siguiente canción">
+                <span>⏭️</span>
+                <span id="nextTrackLabel">Siguiente</span>
             </button>
             <button id="langToggle" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer">
                 <span>🌐</span>
@@ -384,14 +413,13 @@
         </main>
     </div>
 
-    <!-- Modal Regalo (Códigos de Roblox) -->
+    <!-- Modal Regalo (Regalito secreto) -->
     <div id="giftModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="closeGiftModal()">
         <div class="parchment-card gift-pop-card rounded-2xl max-w-md w-full p-6 text-center relative" onclick="event.stopPropagation()">
-            <div class="text-4xl mb-1">🎄✨</div>
-            <div class="flex justify-center gap-2 text-xl mb-2">
-                <span>🎮</span><span>🎁</span><span>🫰</span><span>⭐</span><span>🎀</span>
+            <div class="flex justify-center items-center gap-3 text-4xl mb-3">
+                <span>🎄</span><span>🫰</span>
             </div>
-            <h3 id="modalTitle" class="font-serif-title text-2xl text-amber-900 mb-1">Códigos de Roblox</h3>
+            <h3 id="modalTitle" class="font-serif-title text-2xl text-amber-900 mb-1">Regalito secreto</h3>
             <p id="modalText" class="text-stone-700 text-sm font-medium mb-4">
                 espero te guste y es un poquito de lo que te mereces
             </p>
@@ -606,6 +634,72 @@
             setTimeout(() => { btn.textContent = prev; }, 1800);
         }
 
+        // Playlist de 3 canciones en loop al 50% + notificación
+        const playlist = [
+            { src: './assets/musica.mp3', title: 'Eres tu - Gonzalo Genek' },
+            { src: './assets/musica2.mp3', title: "Hecha Pa' Mí - Grupo Frontera" },
+            { src: './assets/musica3.mp3', title: 'El Burrito de Belen' }
+        ];
+
+        const bgMusic = document.getElementById('bgMusic');
+        bgMusic.volume = 0.5;
+        bgMusic.loop = false;
+
+        const musicBtn = document.getElementById('musicBtn');
+        const musicLabel = document.getElementById('musicLabel');
+        const nextTrackBtn = document.getElementById('nextTrackBtn');
+        const nowPlayingToast = document.getElementById('nowPlayingToast');
+        const toastPrefix = document.getElementById('toastPrefix');
+        const toastSongTitle = document.getElementById('toastSongTitle');
+
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let toastTimer = null;
+
+        function showSongNotification(title) {
+            toastPrefix.textContent = isKorean ? '재생 중' : 'Reproduciendo';
+            toastSongTitle.textContent = title;
+            nowPlayingToast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                nowPlayingToast.classList.remove('show');
+            }, 3800);
+        }
+
+        async function loadAndPlayTrack(index, notify = true) {
+            currentTrackIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+            const track = playlist[currentTrackIndex];
+            bgMusic.src = track.src;
+            bgMusic.volume = 0.5;
+            try {
+                await bgMusic.play();
+                isPlaying = true;
+                musicLabel.textContent = isKorean ? '일시정지 (50%)' : 'Pausar (50%)';
+                if (notify) showSongNotification(track.title);
+            } catch (e) {
+                isPlaying = false;
+                musicLabel.textContent = isKorean ? '음악 (50%)' : 'Música (50%)';
+            }
+        }
+
+        bgMusic.addEventListener('ended', () => {
+            loadAndPlayTrack(currentTrackIndex + 1, true);
+        });
+
+        musicBtn.addEventListener('click', async () => {
+            if (!isPlaying) {
+                await loadAndPlayTrack(currentTrackIndex, true);
+            } else {
+                bgMusic.pause();
+                isPlaying = false;
+                musicLabel.textContent = isKorean ? '음악 (50%)' : 'Música (50%)';
+            }
+        });
+
+        nextTrackBtn.addEventListener('click', async () => {
+            await loadAndPlayTrack(currentTrackIndex + 1, true);
+        });
+
         // Idiomas
         const esBodyHTML = `
             <p>Hola suu, si esto es una carta o algo así ㅋㅋㅋ espero no te aburras mucho jajaj.</p>
@@ -636,45 +730,20 @@
         document.getElementById('langToggle').addEventListener('click', () => {
             isKorean = !isKorean;
             document.getElementById('langLabel').textContent = isKorean ? 'Ver en Español' : '한국어로 보기 (Coreano)';
+            document.getElementById('nextTrackLabel').textContent = isKorean ? '다음 곡' : 'Siguiente';
             document.getElementById('subtitleText').textContent = isKorean ? '아주 특별한 사람을 위해' : 'Para alguien muy especial';
             document.getElementById('mainTitle').textContent = isKorean ? '메리 크리스마스' : 'Feliz Navidad';
             document.getElementById('letterHeading').textContent = 'Para 수아';
             document.getElementById('letterBody').innerHTML = isKorean ? koBodyHTML : esBodyHTML;
             document.getElementById('postscriptBox').innerHTML = isKorean ? koPostscript : esPostscript;
             document.getElementById('giftBtnText').textContent = isKorean ? '선물 열어보기' : 'Abrir mi regalo';
-            document.getElementById('modalTitle').textContent = isKorean ? '로블록스 코드' : 'Códigos de Roblox';
+            document.getElementById('modalTitle').textContent = isKorean ? '비밀 선물' : 'Regalito secreto';
             document.getElementById('modalText').textContent = isKorean
                 ? '마음에 들었으면 좋겠어. 네가 받을 자격이 있는 것 중 아주 작은 부분이야.'
                 : 'espero te guste y es un poquito de lo que te mereces';
-        });
-
-        // Audio al 50%
-        const bgMusic = document.getElementById('bgMusic');
-        bgMusic.volume = 0.5;
-        const musicBtn = document.getElementById('musicBtn');
-        const musicLabel = document.getElementById('musicLabel');
-        let isPlaying = false;
-
-        async function playMusicAtHalfVolume() {
-            try {
-                bgMusic.volume = 0.5;
-                await bgMusic.play();
-                isPlaying = true;
-                musicLabel.textContent = 'Pausar (50%)';
-            } catch (e) {
-                isPlaying = false;
-                musicLabel.textContent = 'Música (50%)';
-            }
-        }
-
-        musicBtn.addEventListener('click', async () => {
-            if (!isPlaying) {
-                await playMusicAtHalfVolume();
-            } else {
-                bgMusic.pause();
-                isPlaying = false;
-                musicLabel.textContent = 'Música (50%)';
-            }
+            musicLabel.textContent = isPlaying
+                ? (isKorean ? '일시정지 (50%)' : 'Pausar (50%)')
+                : (isKorean ? '음악 (50%)' : 'Música (50%)');
         });
 
         // Intro: abre el sobre, inicia música al 50% y revela la carta
@@ -684,7 +753,7 @@
 
         document.getElementById('openEnvelopeBtn').addEventListener('click', async () => {
             envelopeBox.classList.add('opening');
-            await playMusicAtHalfVolume();
+            await loadAndPlayTrack(0, true);
             launchConfetti();
             setTimeout(() => {
                 introOverlay.classList.add('hide');
@@ -698,7 +767,7 @@
             giftModal.classList.remove('hidden');
             giftModal.classList.add('flex');
             launchGiftBurst();
-            if (!isPlaying) await playMusicAtHalfVolume();
+            if (!isPlaying) await loadAndPlayTrack(currentTrackIndex, true);
         });
         function closeGiftModal() {
             giftModal.classList.add('hidden');
