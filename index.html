@@ -137,7 +137,7 @@
     <canvas id="snowCanvas"></canvas>
     <canvas id="confettiCanvas"></canvas>
 
-    <!-- Audio local (coloca musica.mp3 en assets/musica.mp3) -->
+    <!-- Audio local -->
     <audio id="bgMusic" src="./assets/musica.mp3" loop preload="metadata"></audio>
 
     <!-- Barra superior -->
@@ -167,16 +167,16 @@
         <div class="w-full relative flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8 xl:gap-10">
             <!-- Polaroids IZQUIERDA -->
             <div class="grid grid-cols-2 lg:flex lg:flex-col gap-4 lg:gap-10 w-full max-w-sm lg:w-44 xl:w-48 shrink-0">
-                <div class="polaroid pos-1 w-full lg:z-20" onclick="openPhotoModal('./assets/foto1.jpg')">
+                <div class="polaroid pos-1 w-full lg:z-20" onclick="openPhotoModal('./assets/foto1.png')">
                     <div class="washi-tape red"></div>
                     <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto1.jpg" alt="Foto 1" class="w-full h-full object-cover">
+                        <img src="./assets/foto1.png" alt="Foto 1" class="w-full h-full object-cover">
                     </div>
                 </div>
-                <div class="polaroid pos-2 w-full lg:z-20" onclick="openPhotoModal('./assets/foto2.jpg')">
+                <div class="polaroid pos-2 w-full lg:z-20" onclick="openPhotoModal('./assets/foto2.png')">
                     <div class="washi-tape"></div>
                     <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto2.jpg" alt="Foto 2" class="w-full h-full object-cover">
+                        <img src="./assets/foto2.png" alt="Foto 2" class="w-full h-full object-cover">
                     </div>
                 </div>
             </div>
@@ -204,16 +204,16 @@
 
             <!-- Polaroids DERECHA -->
             <div class="grid grid-cols-2 lg:flex lg:flex-col gap-4 lg:gap-10 w-full max-w-sm lg:w-44 xl:w-48 shrink-0">
-                <div class="polaroid pos-3 w-full lg:z-20" onclick="openPhotoModal('./assets/foto3.jpg')">
+                <div class="polaroid pos-3 w-full lg:z-20" onclick="openPhotoModal('./assets/foto3.png')">
                     <div class="washi-tape"></div>
                     <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto3.jpg" alt="Foto 3" class="w-full h-full object-cover">
+                        <img src="./assets/foto3.png" alt="Foto 3" class="w-full h-full object-cover">
                     </div>
                 </div>
-                <div class="polaroid pos-4 w-full lg:z-20" onclick="openPhotoModal('./assets/foto4.jpg')">
+                <div class="polaroid pos-4 w-full lg:z-20" onclick="openPhotoModal('./assets/foto4.png')">
                     <div class="washi-tape red"></div>
                     <div class="aspect-square w-full overflow-hidden rounded-sm bg-stone-200">
-                        <img src="./assets/foto4.jpg" alt="Foto 4" class="w-full h-full object-cover">
+                        <img src="./assets/foto4.png" alt="Foto 4" class="w-full h-full object-cover">
                     </div>
                 </div>
             </div>
@@ -331,7 +331,6 @@
                 : 'Gracias por estar ahí y por cada recuerdo. ¡Feliz Navidad! 🫰';
         });
 
-        // Música
         const bgMusic = document.getElementById('bgMusic');
         const musicBtn = document.getElementById('musicBtn');
         const musicLabel = document.getElementById('musicLabel');
@@ -354,7 +353,6 @@
         }
         musicBtn.addEventListener('click', () => toggleMusic(false));
 
-        // Regalo + intentar reproducir música al toque
         const giftModal = document.getElementById('giftModal');
         document.getElementById('giftBtn').addEventListener('click', async () => {
             giftModal.classList.remove('hidden');
@@ -366,7 +364,6 @@
             giftModal.classList.remove('flex');
         }
 
-        // Modal fotos
         const photoModal = document.getElementById('photoModal');
         const photoModalImg = document.getElementById('photoModalImg');
         function openPhotoModal(src) {
