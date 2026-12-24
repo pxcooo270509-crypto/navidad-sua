@@ -550,4 +550,398 @@
                 confettiPieces.push({
                     x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
                     y: window.innerHeight / 2 + (Math.random() - 0.5) * 60,
-                    vx: (Math.random() - 0.5
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 0.85) * 15,
+                    size: Math.random() * 8 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    gravity: 0.32,
+                    alpha: 1
+                });
+            }
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            function renderConfetti() {
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                let alive = false;
+                confettiPieces.forEach(p => {
+                    if (p.alpha <= 0.02) return;
+                    alive = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.vx *= 0.99;
+                    p.rot += p.vRot;
+                    if (p.y > confettiCanvas.height - 20) p.alpha -= 0.04;
+                    cCtx.save();
+                    cCtx.globalAlpha = Math.max(0, p.alpha);
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate((p.rot * Math.PI) / 180);
+                    cCtx.fillStyle = p.color;
+                    cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    cCtx.restore();
+                });
+                if (alive) confettiAnimId = requestAnimationFrame(renderConfetti);
+                else cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+            renderConfetti();
+        }
+
+        function launchGiftBurst() {
+            const burstContainer = document.getElementById('burstContainer');
+            const icons = ['✨', '❄️', '🫰', '🎄', '⭐', '🎀', '💖', '🍬'];
+            for (let i = 0; i < 26; i++) {
+                const el = document.createElement('span');
+                el.className = 'gift-burst-item';
+                el.textContent = icons[i % icons.length];
+                const angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.3;
+                const dist = 120 + Math.random() * 190;
+                el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                el.style.setProperty('--ty', Math.sin(angle) * dist - 40 + 'px');
+                el.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+                el.style.setProperty('--size', (Math.random() * 1.1 + 1.2) + 'rem');
+                el.style.setProperty('--dur', (Math.random() * 0.8 + 1.3).toFixed(2) + 's');
+                burstContainer.appendChild(el);
+                setTimeout(() => el.remove(), 2200);
+            }
+            launchConfetti();
+        }
+
+        // Copiar códigos
+        async function copyTextToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                return ok;
+            }
+        }
+
+        async function copyCode(code, btn) {
+            const ok = await copyTextToClipboard(code);
+            if (!btn) return;
+            const prev = btn.textContent;
+            btn.textContent = ok ? '¡Copiado!' : 'Error';
+            setTimeout(() => { btn.textContent = prev; }, 1600);
+        }
+
+        async function copyBothCodes(btn) {
+            const text = 'NONE\nNONE';
+            const ok = await copyTextToClipboard(text);
+            if (!btn) return;
+            const prev = btn.textContent;
+            btn.textContent = ok ? '✅ Ambos copiados' : 'Error';
+            setTimeout(() => { btn.textContent = prev; }, 1800);
+        }
+
+        // Playlist de 3 canciones en loop al 50% + notificación
+        const playlist = [
+            { src: './assets/musica.mp3', title: 'Eres tu - Gonzalo Genek' },
+            { src: './assets/musica2.mp3', title: "Aquel Nap ZzZz - Rauw Alejandro" },
+            { src: './assets/musica3.mp3', title: 'Te quiero - Flex' },
+            { src: './assets/musica4.mp3', title: 'El Burrito de Belen' }
+        ];
+
+        const bgMusic = document.getElementById('bgMusic');
+        bgMusic.volume = 0.5;
+        bgMusic.loop = false;
+
+        const musicBtn = document.getElementById('musicBtn');
+        const musicLabel = document.getElementById('musicLabel');
+        const nextTrackBtn = document.getElementById('nextTrackBtn');
+        const nowPlayingToast = document.getElementById('nowPlayingToast');
+        const toastPrefix = document.getElementById('toastPrefix');
+        const toastSongTitle = document.getElementById('toastSongTitle');
+
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let toastTimer = null;
+
+        function showSongNotification(title) {
+            toastPrefix.textContent = isKorean ? '재생 중' : 'Reproduciendo';
+            toastSongTitle.textContent = title;
+            nowPlayingToast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                nowPlayingToast.classList.remove('show');
+            }, 3800);
+        }
+
+        async function loadAndPlayTrack(index, notify = true) {
+            currentTrackIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+            const track = playlist[currentTrackIndex];
+            bgMusic.src = track.src;
+            bgMusic.volume = 0.5;
+            try {
+                await bgMusic.play();
+                isPlaying = true;
+                musicLabel.textContent = isKorean ? '일시정지 (50%)' : 'Pausar (50%)';
+                if (notify) showSongNotification(track.title);
+            } catch (e) {
+                isPlaying = false;
+                musicLabel.textContent = isKorean ? '음악 (50%)' : 'Música (50%)';
+            }
+        }
+
+        bgMusic.addEventListener('ended', () => {
+            loadAndPlayTrack(currentTrackIndex + 1, true);
+        });
+
+        musicBtn.addEventListener('click', async () => {
+            if (!isPlaying) {
+                await loadAndPlayTrack(currentTrackIndex, true);
+            } else {
+                bgMusic.pause();
+                isPlaying = false;
+                musicLabel.textContent = isKorean ? '음악 (50%)' : 'Música (50%)';
+            }
+        });
+
+        nextTrackBtn.addEventListener('click', async () => {
+            await loadAndPlayTrack(currentTrackIndex + 1, true);
+        });
+
+        // Idiomas
+        const esBodyHTML = `
+            <p>Hola suu, si esto es una carta o algo así ㅋㅋㅋ espero no te aburras mucho jajaj.</p>
+            <p>Para ser sincero, no recuerdo bien el día que nos hablamos por primera vez :’, pero me encantaría saberlo de verdad; pero quizás no recuerde bien, puede ser porque lo que más recuerdo son los momentos contigo desde que nos conocimos. Todo pasó tan rápido, pero pudimos conocernos; de verdad pasó tan rápido que no sé cómo te convertiste en alguien tan importante para mí, solo fue desde que no dejamos de hablar y yo empecé a sentir que me entendías a mí y querías escucharme jaja, y eso me gustó, aunque quizás a veces podía aburrirte, no sé, pero lo que sé es que yo lo pasaba muy bien contigo contándote de todo y, sobre todo, que tú me diste tu apoyo y eso de verdad que me encantó. Sinceramente, acordarme de lo que tú me decías me motivaba mucho en esos días donde sentía que no podía más y sentía cansancio; tú me ayudaste a no decaer, porque fue muy difícil para mí poder mantener la competencia, ese equipo, y sin embargo tuve oportunidades gracias a que me mantuve, gracias a ti.</p>
+            <p>Para mí tú eres la que más me entiende, por eso casi no dudo en contarte lo que me pasó jaja; a veces soy muy hablador, pero sinceramente me gusta serlo contigo. Gracias, muchas gracias c:<br>Y bueno, a pesar de las cosas que pasaron, seguimos aquí soportándonos, pero sobre todo creando recuerdos juntos.</p>
+            <p>Quiero agradecer por todo de verdad; seguro te sorprende que haga esto jaja, pero lo quería hacer porque de verdad eres muy especial para mí, de verdad, y no te sientas mal si tú no me diste algo o sientes que no das nada; para mí es suficiente que tú leas esto y sigas conmigo a pesar de las cosas malas que pasaron.</p>
+            <p>Yo quiero seguir contigo hasta que Dios y el destino lo decidan, pero que los problemas no lo hagan, porque los problemas siempre tendrán solución.</p>
+            <p>Gracias por todo. Te quiero mucho.</p>
+            <p>Feliz Navidad, que hayas pasado un bonito día y cuídate como siempre; siempre te deseo cosas buenas c:</p>
+            <p>Y espero que te guste tu regalo.</p>
+        `;
+
+        const koBodyHTML = `
+            <p>수아 안녕, 이거 편지 같은 건데 ㅋㅋㅋ 너무 지루하지 않았으면 좋겠어 ㅋㅋ</p>
+            <p>솔직히 우리가 처음 말 걸었던 날은 잘 기억이 안 나 :’, 근데 진짜 알고 싶긴 해. 그래도 잘 기억 못 하는 건 아마 우리가 알게 된 뒤로 너랑 있었던 순간들이 제일 기억에 남아서일 수도 있어. 진짜 모든 게 너무 빨리 지나갔는데 그래도 우리가 서로 알게 됐잖아. 진짜 너무 빨리 지나가서 네가 나한테 왜 이렇게 소중한 사람이 됐는지 모르겠어, 그냥 우리가 계속 얘기하게 되고 내가 네가 날 이해해 주고 내 얘기 들어주려고 한다는 걸 느끼기 시작했을 때부터였던 것 같아 ㅋㅋ 그게 좋았어, 가끔 내가 너를 지루하게 했을지도 모르겠지만, 내가 아는 건 너한테 뭐든 다 얘기하면서 진짜 잘 지냈다는 거고, 무엇보다 네가 나한테 준 응원이 진짜 너무 좋았어. 솔직히 네가 해줬던 말들 떠올리는 게 내가 더 못 버틸 것 같고 지쳤던 날들에 엄청 힘이 됐어. 네가 내가 무너지지 않게 도와줬어, 그 대회, 그 팀을 유지하는 게 나한테 진짜 어려웠거든, 근데도 내가 버틴 덕분에 기회가 생겼어, 너 덕분에. 나한테는 네가 제일 날 이해해 주는 사람이야, 그래서 내 얘기를 거의 망설임 없이 하게 돼 ㅋㅋ 가끔 내가 말이 엄청 많은데 솔직히 너랑 있을 때는 그게 좋아. 고마워, 진짜 너무 고마워 c:</p>
+            <p>그리고 뭐, 있었던 일들에도 불구하고 우리는 여기 서로 버티면서, 무엇보다 같이 추억을 만들면서 계속 있잖아.</p>
+            <p>진짜 모든 거에 고맙다고 하고 싶어, 이거 해서 아마 놀라겠지 ㅋㅋ 근데 진짜 네가 나한테 너무 특별해서 꼭 하고 싶었어. 네가 나한테 뭘 못 해줬거나 아무것도 못 준다고 느껴도 기분 나빠하지 마, 나한테는 네가 이거 읽고 나쁜 일들이 있었어도 내 옆에 있어 주는 걸로 충분해.</p>
+            <p>난 신이랑 운명이 정할 때까지 너랑 계속 가고 싶어, 근데 문제들 때문에 그러진 않았으면 해, 왜냐면 문제는 항상 해결책이 있을 거니까.</p>
+            <p>모든 거에 고마워. 많이 좋아해.</p>
+            <p>메리 크리스마스, 좋은 하루 보냈길 바라고 항상 조심해, 난 항상 너한테 좋은 일만 있길 바랄게 c:</p>
+            <p>그리고 네 선물 마음에 들었으면 좋겠어.</p>
+        `;
+
+        const esPostscript = `<span class="font-semibold not-italic text-amber-900">P.D.:</span> Lo estaba preparando para enviartelo antes y que esperes para la hora de navidad pero me dormi y no pude terminarlo :( Pero espero te haya gustado mucho c:!`;
+        const koPostscript = `<span class="font-semibold not-italic text-amber-900">추신:</span> 크리스마스 시간에 맞춰서 미리 보내려고 준비하고 있었는데 잠들어 버려서 다 못 끝냈어 :( 그래도 많이 마음에 들었으면 좋겠어 c:!`;
+
+        let isKorean = false;
+        document.getElementById('langToggle').addEventListener('click', () => {
+            isKorean = !isKorean;
+            document.getElementById('langLabel').textContent = isKorean ? 'Ver en Español' : '한국어로 보기 (Coreano)';
+            document.getElementById('nextTrackLabel').textContent = isKorean ? '다음 곡' : 'Siguiente';
+            document.getElementById('subtitleText').textContent = isKorean ? '아주 특별한 사람을 위해' : 'Para alguien muy especial';
+            document.getElementById('mainTitle').textContent = isKorean ? '메리 크리스마스' : 'Feliz Navidad';
+            document.getElementById('letterHeading').textContent = 'Para 수아';
+            document.getElementById('letterBody').innerHTML = isKorean ? koBodyHTML : esBodyHTML;
+            document.getElementById('postscriptBox').innerHTML = isKorean ? koPostscript : esPostscript;
+            document.getElementById('giftBtnText').textContent = isKorean ? '선물 열어보기' : 'Abrir mi regalo';
+            document.getElementById('modalTitle').textContent = isKorean ? '비밀 선물' : 'Regalito secreto';
+            document.getElementById('modalText').textContent = isKorean
+                ? '마음에 들었으면 좋겠어. 네가 받을 자격이 있는 것 중 아주 작은 부분이야.'
+                : 'espero te guste y es un poquito de lo que te mereces';
+            musicLabel.textContent = isPlaying
+                ? (isKorean ? '일시정지 (50%)' : 'Pausar (50%)')
+                : (isKorean ? '음악 (50%)' : 'Música (50%)');
+            if (!trapModal.classList.contains('hidden')) renderTrapStage();
+        });
+
+        // Intro
+        const introOverlay = document.getElementById('introOverlay');
+        const envelopeBox = document.getElementById('envelopeBox');
+        const appContent = document.getElementById('appContent');
+
+        document.getElementById('openEnvelopeBtn').addEventListener('click', async () => {
+            envelopeBox.classList.add('opening');
+            await loadAndPlayTrack(0, true);
+            launchConfetti();
+            setTimeout(() => {
+                introOverlay.classList.add('hide');
+                appContent.classList.add('revealed');
+            }, 680);
+        });
+
+        // Modal Trampa (5 avisos + contador lento sin saltar, sin localStorage)
+        const countdownValues = ['3', '2', '1', '0.9', '0.8', '0.7', '0.6', '0.5', '0.4', '0.3', '0.2', '0.1'];
+
+        const trapModal = document.getElementById('trapModal');
+        const trapEmoji = document.getElementById('trapEmoji');
+        const trapStep = document.getElementById('trapStep');
+        const trapTitle = document.getElementById('trapTitle');
+        const trapSub = document.getElementById('trapSub');
+        const trapPrimaryBtn = document.getElementById('trapPrimaryBtn');
+        const trapSecondaryBtn = document.getElementById('trapSecondaryBtn');
+
+        const trapConfigES = {
+            ask1: { emoji: '👀', step: 'Aviso 1', title: '¿Estás segura de abrir esto?', good: 'Sip', bad: 'Nop', next: 'ask2' },
+            ask2: { emoji: '🫣', step: 'Aviso 2', title: '¿Segura?', good: 'Sipp', bad: 'No ya no', next: 'ask3' },
+            ask3: { emoji: '🎄', step: 'Aviso 3', title: '¿Lista?', good: 'Que si obvio', bad: 'No, chau', next: 'ask4' },
+            ask4: { emoji: '🤨', step: 'Aviso 4', title: '¿Muy segura? Última oportunidad para arrepentirte jaja.', good: 'Estoy segura, quiero ver', bad: 'Me arrepentí', next: 'ask5' },
+            ask5: { emoji: '🥺', step: 'Aviso 5', title: 'Oki pero no te enojes 🥺', good: 'No me enojo, quiero ver', bad: 'Ya me enojé', next: 'countdown' }
+        };
+
+        const trapConfigKO = {
+            ask1: { emoji: '👀', step: '안내 1', title: '이거 진짜 열 거야?', good: '응', bad: '아니', next: 'ask2' },
+            ask2: { emoji: '🫣', step: '안내 2', title: '진짜 확실해?', good: '응응', bad: '아니 이제 안 해', next: 'ask3' },
+            ask3: { emoji: '🎄', step: '안내 3', title: '준비됐어?', good: '당연하지', bad: '아니, 갈래', next: 'ask4' },
+            ask4: { emoji: '🤨', step: '안내 4', title: '정말 확실해? 마지막으로 물릴 기회야 ㅋㅋ', good: '확실해, 보여줘', bad: '마음 바꿨어', next: 'ask5' },
+            ask5: { emoji: '🥺', step: '안내 5', title: '알겠어, 근데 화내지 마 🥺', good: '안 화내, 보여줘 🫰', bad: '이미 화났어', next: 'countdown' }
+        };
+
+        let trapStage = 'ask1';
+        let countdownTimer = null;
+        let countdownIdx = 0;
+
+        function setTrapStage(stage) {
+            trapStage = stage;
+        }
+
+        function stopCountdown() {
+            if (countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+        }
+
+        function closeTrapModal() {
+            stopCountdown();
+            trapModal.classList.add('hidden');
+            trapModal.classList.remove('flex');
+        }
+
+        function openGiftModalDirect() {
+            trapStage = 'ask1';
+            closeTrapModal();
+            giftModal.classList.remove('hidden');
+            giftModal.classList.add('flex');
+            launchGiftBurst();
+        }
+
+        function triggerBadAnswer() {
+            trapStage = 'bye';
+            renderTrapStage();
+        }
+
+        function renderTrapStage() {
+            stopCountdown();
+            trapSecondaryBtn.classList.add('hidden');
+            trapPrimaryBtn.classList.remove('hidden');
+
+            const cfg = (isKorean ? trapConfigKO : trapConfigES)[trapStage];
+            if (cfg) {
+                trapEmoji.textContent = cfg.emoji;
+                trapStep.textContent = cfg.step;
+                trapTitle.textContent = cfg.title;
+                trapSub.textContent = '';
+                trapPrimaryBtn.textContent = cfg.good;
+                trapSecondaryBtn.textContent = cfg.bad;
+                trapSecondaryBtn.classList.remove('hidden');
+                return;
+            }
+
+            if (trapStage === 'countdown') {
+                countdownIdx = 0;
+                trapEmoji.textContent = '⏳';
+                trapStep.textContent = isKorean ? '카운트다운' : 'Contador';
+                trapTitle.textContent = countdownValues[0];
+                trapSub.textContent = isKorean ? '선물 불러오는 중!...' : 'Cargando Regalo!...';
+                trapPrimaryBtn.classList.add('hidden');
+                trapSecondaryBtn.classList.add('hidden');
+
+                countdownTimer = setInterval(() => {
+                    countdownIdx++;
+                    if (countdownIdx < countdownValues.length) {
+                        trapTitle.textContent = countdownValues[countdownIdx];
+                    } else {
+                        stopCountdown();
+                        setTrapStage('stillThere');
+                        renderTrapStage();
+                    }
+                }, 1200);
+            } else if (trapStage === 'stillThere') {
+                trapEmoji.textContent = '👀';
+                trapStep.textContent = isKorean ? '확인' : 'Checkpoint';
+                trapTitle.textContent = isKorean ? '아직 거기 있어? 👀' : '¿Aún estás allí? 👀';
+                trapSub.textContent = '';
+                trapPrimaryBtn.textContent = isKorean ? '응, 당연하지' : 'Sip, obvio';
+                trapSecondaryBtn.textContent = isKorean ? '아니, 나 이미 갔어' : 'Nop, ya me fui';
+                trapSecondaryBtn.classList.remove('hidden');
+            } else if (trapStage === 'bye') {
+                trapEmoji.textContent = '👋';
+                trapStep.textContent = isKorean ? '종료' : 'Cerrando';
+                trapTitle.textContent = isKorean ? '오키, 잘 가' : 'Oki, chau';
+                trapSub.textContent = isKorean ? '언제든 편하게 들어오세요 c:' : 'Entra cuando quieras c:';
+                trapPrimaryBtn.classList.add('hidden');
+                setTimeout(() => {
+                    if (trapStage === 'bye') {
+                        trapStage = 'ask1';
+                        closeTrapModal();
+                    }
+                }, 1200);
+            } else if (trapStage === 'thanks') {
+                trapEmoji.textContent = '🫰';
+                trapStep.textContent = isKorean ? '거의 다 왔어' : 'Ya casi';
+                trapTitle.textContent = isKorean ? 'ㅋㅋ 참아줘서 고마워, 받아!' : 'Jsjs Gracias por aguantarme, Toma';
+                trapSub.textContent = '';
+                trapPrimaryBtn.textContent = isKorean ? '선물 보기 🎁' : 'Abrir regalo 🎁';
+            }
+        }
+
+        trapPrimaryBtn.addEventListener('click', () => {
+            const cfg = (isKorean ? trapConfigKO : trapConfigES)[trapStage];
+            if (cfg) {
+                setTrapStage(cfg.next);
+            } else if (trapStage === 'stillThere') {
+                setTrapStage('thanks');
+            } else if (trapStage === 'thanks') {
+                openGiftModalDirect();
+                return;
+            }
+            renderTrapStage();
+        });
+
+        trapSecondaryBtn.addEventListener('click', () => {
+            if (trapConfigES[trapStage] || trapStage === 'stillThere') {
+                triggerBadAnswer();
+            }
+        });
+
+        // Modal regalo
+        const giftModal = document.getElementById('giftModal');
+        document.getElementById('giftBtn').addEventListener('click', async () => {
+            trapStage = 'ask1';
+            renderTrapStage();
+            trapModal.classList.remove('hidden');
+            trapModal.classList.add('flex');
+            if (!isPlaying) await loadAndPlayTrack(currentTrackIndex, true);
+        });
+        function closeGiftModal() {
+            giftModal.classList.add('hidden');
+            giftModal.classList.remove('flex');
+        }
+
+        // Modal foto
+        const photoModal = document.getElementById('photoModal');
+        const photoModalImg = document.getElementById('photoModalImg');
+        function openPhotoModal(src) {
+            photoModalImg.src = src;
+            photoModal.classList.remove('hidden');
+            photoModal.classList.add('flex');
+        }
+        function closePhotoModal() {
+            photoModal.classList.add('hidden');
+            photoModal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
