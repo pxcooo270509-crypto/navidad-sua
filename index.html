@@ -176,7 +176,6 @@
             box-shadow: 0 16px 34px rgba(217, 70, 90, 0.7), 0 0 28px rgba(255, 225, 150, 0.5);
         }
 
-        /* Animación de entrada de la página */
         #appContent {
             opacity: 0;
             transform: translateY(28px) scale(0.98);
@@ -248,7 +247,6 @@
             box-shadow: 0 14px 32px rgba(184, 50, 68, 0.6), 0 0 18px rgba(255, 215, 140, 0.35);
         }
 
-        /* Animación de cositas saliendo al abrir regalo */
         .gift-burst-item {
             position: fixed;
             z-index: 65;
@@ -260,17 +258,9 @@
         }
 
         @keyframes burstOut {
-            0% {
-                transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
-                opacity: 1;
-            }
-            70% {
-                opacity: 1;
-            }
-            100% {
-                transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, -180px))) scale(1.25) rotate(var(--rot, 180deg));
-                opacity: 0;
-            }
+            0% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, -180px))) scale(1.25) rotate(var(--rot, 180deg)); opacity: 0; }
         }
 
         .gift-pop-card {
@@ -323,7 +313,6 @@
 
     <!-- Contenido principal -->
     <div id="appContent">
-        <!-- Barra superior -->
         <header class="relative z-20 max-w-6xl mx-auto px-4 pt-5 flex flex-wrap justify-end items-center gap-2">
             <button id="musicBtn" type="button" class="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-medium transition shadow-lg cursor-pointer">
                 <span>🎵</span>
@@ -413,6 +402,25 @@
         </main>
     </div>
 
+    <!-- Modal Trampa (5 avisos + contador lento + checkpoint) -->
+    <div id="trapModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="closeTrapModal()">
+        <div class="parchment-card gift-pop-card rounded-2xl max-w-sm w-full p-6 text-center relative" onclick="event.stopPropagation()">
+            <div id="trapEmoji" class="text-4xl mb-2">👀</div>
+            <p id="trapStep" class="text-[11px] uppercase tracking-widest text-amber-800/70 font-semibold mb-1">Aviso 1</p>
+            <h3 id="trapTitle" class="font-serif-title text-2xl text-amber-900 mb-2">¿Estás segura de abrir esto?</h3>
+            <p id="trapSub" class="text-stone-600 text-xs sm:text-sm mb-5"></p>
+
+            <div id="trapButtons" class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <button id="trapPrimaryBtn" type="button" class="gift-btn w-full sm:w-auto px-5 py-2.5 rounded-full text-amber-50 text-xs sm:text-sm font-semibold cursor-pointer">
+                    Sip
+                </button>
+                <button id="trapSecondaryBtn" type="button" class="hidden w-full sm:w-auto px-4 py-2.5 rounded-full bg-amber-800/15 hover:bg-amber-800/25 text-amber-950 border border-amber-900/25 text-xs sm:text-sm font-semibold cursor-pointer transition">
+                    Nop
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Regalo (Regalito secreto) -->
     <div id="giftModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="closeGiftModal()">
         <div class="parchment-card gift-pop-card rounded-2xl max-w-md w-full p-6 text-center relative" onclick="event.stopPropagation()">
@@ -427,14 +435,14 @@
             <div class="space-y-2.5 text-left mb-4">
                 <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
                     <code id="code1" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">None</code>
-                    <button type="button" onclick="copyCode('XMVME-CDQZC-8WL95', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                    <button type="button" onclick="copyCode('None', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
                         Copiar
                     </button>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
                     <code id="code2" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">None</code>
-                    <button type="button" onclick="copyCode('3TV9G-23ZWJ-V6LZZ', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                    <button type="button" onclick="copyCode('None', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
                         Copiar
                     </button>
                 </div>
@@ -637,7 +645,7 @@
         // Playlist de 3 canciones en loop al 50% + notificación
         const playlist = [
             { src: './assets/musica.mp3', title: 'Eres tu - Gonzalo Genek' },
-            { src: './assets/musica2.mp3', title: "Aquel Nap ZzZz - Rauw Alejandro" },
+            { src: './assets/musica2.mp3', title: "Hecha Pa' Mí - Grupo Frontera" },
             { src: './assets/musica3.mp3', title: 'El Burrito de Belen' }
         ];
 
@@ -713,20 +721,14 @@
         `;
 
         const koBodyHTML = `
-            <p>수수아 안녕, 이거 편지 같은 건데 ㅋㅋㅋ 너무 지루하지 않았으면 좋겠어 ㅋㅋ
-솔직히 우리가 처음 말 걸었던 날은 잘 기억이 안 나 :’, 근데 진짜 알고 싶긴 해. 그래도 잘 기억 못 하는 건 아마 우리가 알게 된 뒤로 너랑 있었던 순간들이 제일 기억에 남아서일 수도 있어. 진짜 모든 게 너무 빨리 지나갔는데 그래도 우리가 서로 알게 됐잖아. 진짜 너무 빨리 지나가서 네가 나한테 왜 이렇게 소중한 사람이 됐는지 모르겠어, 그냥 우리가 계속 얘기하게 되고 내가 네가 날 이해해 주고 내 얘기 들어주려고 한다는 걸 느끼기 시작했을 때부터였던 것 같아 ㅋㅋ 그게 좋았어, 가끔 내가 너를 지루하게 했을지도 모르겠지만, 내가 아는 건 너한테 뭐든 다 얘기하면서 진짜 잘 지냈다는 거고, 무엇보다 네가 나한테 준 응원이 진짜 너무 좋았어. 솔직히 네가 해줬던 말들 떠올리는 게 내가 더 못 버틸 것 같고 지쳤던 날들에 엄청 힘이 됐어. 네가 내가 무너지지 않게 도와줬어, 그 대회, 그 팀을 유지하는 게 나한테 진짜 어려웠거든, 근데도 내가 버틴 덕분에 기회가 생겼어, 너 덕분에. 나한테는 네가 제일 날 이해해 주는 사람이야, 그래서 내 얘기를 거의 망설임 없이 하게 돼 ㅋㅋ 가끔 내가 말이 엄청 많은데 솔직히 너랑 있을 때는 그게 좋아. 고마워, 진짜 너무 고마워 c:
-
-그리고 뭐, 있었던 일들에도 불구하고 우리는 여기 서로 버티면서, 무엇보다 같이 추억을 만들면서 계속 있잖아.
-
-진짜 모든 거에 고맙다고 하고 싶어, 이거 해서 아마 놀라겠지 ㅋㅋ 근데 진짜 네가 나한테 너무 특별해서 꼭 하고 싶었어. 네가 나한테 뭘 못 해줬거나 아무것도 못 준다고 느껴도 기분 나빠하지 마, 나한테는 네가 이거 읽고 나쁜 일들이 있었어도 내 옆에 있어 주는 걸로 충분해.
-
-난 신이랑 운명이 정할 때까지 너랑 계속 가고 싶어, 근데 문제들 때문에 그러진 않았으면 해, 왜냐면 문제는 항상 해결책이 있을 거니까.
-
-모든 거에 고마워. 많이 좋아해.
-
-메리 크리스마스, 좋은 하루 보냈길 바라고 항상 조심해, 난 항상 너한테 좋은 일만 있길 바랄게 c:
-
-그리고 네 선물 마음에 들었으면 좋겠어.</p>
+            <p>수아 안녕, 이거 편지 같은 건데 ㅋㅋㅋ 너무 지루하지 않았으면 좋겠어 ㅋㅋ</p>
+            <p>솔직히 우리가 처음 말 걸었던 날은 잘 기억이 안 나 :’, 근데 진짜 알고 싶긴 해. 그래도 잘 기억 못 하는 건 아마 우리가 알게 된 뒤로 너랑 있었던 순간들이 제일 기억에 남아서일 수도 있어. 진짜 모든 게 너무 빨리 지나갔는데 그래도 우리가 서로 알게 됐잖아. 진짜 너무 빨리 지나가서 네가 나한테 왜 이렇게 소중한 사람이 됐는지 모르겠어, 그냥 우리가 계속 얘기하게 되고 내가 네가 날 이해해 주고 내 얘기 들어주려고 한다는 걸 느끼기 시작했을 때부터였던 것 같아 ㅋㅋ 그게 좋았어, 가끔 내가 너를 지루하게 했을지도 모르겠지만, 내가 아는 건 너한테 뭐든 다 얘기하면서 진짜 잘 지냈다는 거고, 무엇보다 네가 나한테 준 응원이 진짜 너무 좋았어. 솔직히 네가 해줬던 말들 떠올리는 게 내가 더 못 버틸 것 같고 지쳤던 날들에 엄청 힘이 됐어. 네가 내가 무너지지 않게 도와줬어, 그 대회, 그 팀을 유지하는 게 나한테 진짜 어려웠거든, 근데도 내가 버틴 덕분에 기회가 생겼어, 너 덕분에. 나한테는 네가 제일 날 이해해 주는 사람이야, 그래서 내 얘기를 거의 망설임 없이 하게 돼 ㅋㅋ 가끔 내가 말이 엄청 많은데 솔직히 너랑 있을 때는 그게 좋아. 고마워, 진짜 너무 고마워 c:</p>
+            <p>그리고 뭐, 있었던 일들에도 불구하고 우리는 여기 서로 버티면서, 무엇보다 같이 추억을 만들면서 계속 있잖아.</p>
+            <p>진짜 모든 거에 고맙다고 하고 싶어, 이거 해서 아마 놀라겠지 ㅋㅋ 근데 진짜 네가 나한테 너무 특별해서 꼭 하고 싶었어. 네가 나한테 뭘 못 해줬거나 아무것도 못 준다고 느껴도 기분 나빠하지 마, 나한테는 네가 이거 읽고 나쁜 일들이 있었어도 내 옆에 있어 주는 걸로 충분해.</p>
+            <p>난 신이랑 운명이 정할 때까지 너랑 계속 가고 싶어, 근데 문제들 때문에 그러진 않았으면 해, 왜냐면 문제는 항상 해결책이 있을 거니까.</p>
+            <p>모든 거에 고마워. 많이 좋아해.</p>
+            <p>메리 크리스마스, 좋은 하루 보냈길 바라고 항상 조심해, 난 항상 너한테 좋은 일만 있길 바랄게 c:</p>
+            <p>그리고 네 선물 마음에 들었으면 좋겠어.</p>
         `;
 
         const esPostscript = `<span class="font-semibold not-italic text-amber-900">P.D.:</span> Lo estaba preparando para enviartelo antes y que esperes para la hora de navidad pero me dormi y no pude terminarlo :( Pero espero te haya gustado mucho c:!`;
@@ -750,9 +752,10 @@
             musicLabel.textContent = isPlaying
                 ? (isKorean ? '일시정지 (50%)' : 'Pausar (50%)')
                 : (isKorean ? '음악 (50%)' : 'Música (50%)');
+            if (!trapModal.classList.contains('hidden')) renderTrapStage();
         });
 
-        // Intro: abre el sobre, inicia música al 50% y revela la carta
+        // Intro
         const introOverlay = document.getElementById('introOverlay');
         const envelopeBox = document.getElementById('envelopeBox');
         const appContent = document.getElementById('appContent');
@@ -767,12 +770,168 @@
             }, 680);
         });
 
-        // Modal regalo
-        const giftModal = document.getElementById('giftModal');
-        document.getElementById('giftBtn').addEventListener('click', async () => {
+        // Modal Trampa (5 avisos + contador lento + checkpoint)
+        const TRAP_STORAGE_KEY = 'navidad_sua_trap_stage_v2';
+        const countdownValues = ['3', '2', '1', '0.9', '0.8', '0.7', '0.6', '0.5', '0.4', '0.3', '0.2', '0.1'];
+
+        const trapModal = document.getElementById('trapModal');
+        const trapEmoji = document.getElementById('trapEmoji');
+        const trapStep = document.getElementById('trapStep');
+        const trapTitle = document.getElementById('trapTitle');
+        const trapSub = document.getElementById('trapSub');
+        const trapPrimaryBtn = document.getElementById('trapPrimaryBtn');
+        const trapSecondaryBtn = document.getElementById('trapSecondaryBtn');
+
+        const trapConfigES = {
+            ask1: { emoji: '👀', step: 'Aviso 1', title: '¿Estás segura de abrir esto?', good: 'Sip', bad: 'Nop', next: 'ask2' },
+            ask2: { emoji: '🫣', step: 'Aviso 2', title: '¿Segura?', good: 'Sipp', bad: 'No ya no', next: 'ask3' },
+            ask3: { emoji: '🎄', step: 'Aviso 3', title: '¿Lista?', good: 'Que si obvio', bad: 'No, chau', next: 'ask4' },
+            ask4: { emoji: '🤨', step: 'Aviso 4', title: '¿Muy segura? Última oportunidad para arrepentirte jaja.', good: 'Estoy segura, quiero ver', bad: 'Me arrepentí', next: 'ask5' },
+            ask5: { emoji: '🥺', step: 'Aviso 5', title: 'Oki pero no te enojes 🥺', good: 'No me enojo, quiero ver', bad: 'Ya me enojé', next: 'countdown' }
+        };
+
+        const trapConfigKO = {
+            ask1: { emoji: '👀', step: '안내 1', title: '이거 진짜 열 거야?', good: '응', bad: '아니', next: 'ask2' },
+            ask2: { emoji: '🫣', step: '안내 2', title: '진짜 확실해?', good: '응응', bad: '아니 이제 안 해', next: 'ask3' },
+            ask3: { emoji: '🎄', step: '안내 3', title: '준비됐어?', good: '당연하지', bad: '아니, 갈래', next: 'ask4' },
+            ask4: { emoji: '🤨', step: '안내 4', title: '정말 확실해? 마지막으로 물릴 기회야 ㅋㅋ', good: '확실해, 보여줘', bad: '마음 바꿨어', next: 'ask5' },
+            ask5: { emoji: '🥺', step: '안내 5', title: '알겠어, 근데 화내지 마 🥺', good: '안 화내, 보여줘 🫰', bad: '이미 화났어', next: 'countdown' }
+        };
+
+        let trapStage = localStorage.getItem(TRAP_STORAGE_KEY) || 'ask1';
+        let returnStageAfterBye = trapStage;
+        let countdownTimer = null;
+        let countdownIdx = 0;
+
+        function setTrapStage(stage) {
+            trapStage = stage;
+            if (stage !== 'bye') localStorage.setItem(TRAP_STORAGE_KEY, stage);
+        }
+
+        function stopCountdown() {
+            if (countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+        }
+
+        function closeTrapModal() {
+            stopCountdown();
+            trapModal.classList.add('hidden');
+            trapModal.classList.remove('flex');
+        }
+
+        function openGiftModalDirect() {
+            localStorage.removeItem(TRAP_STORAGE_KEY);
+            trapStage = 'ask1';
+            returnStageAfterBye = 'ask1';
+            closeTrapModal();
             giftModal.classList.remove('hidden');
             giftModal.classList.add('flex');
             launchGiftBurst();
+        }
+
+        function triggerBadAnswer(currentStage) {
+            returnStageAfterBye = currentStage;
+            localStorage.setItem(TRAP_STORAGE_KEY, currentStage);
+            trapStage = 'bye';
+            renderTrapStage();
+        }
+
+        function renderTrapStage() {
+            stopCountdown();
+            trapSecondaryBtn.classList.add('hidden');
+            trapPrimaryBtn.classList.remove('hidden');
+
+            const cfg = (isKorean ? trapConfigKO : trapConfigES)[trapStage];
+            if (cfg) {
+                trapEmoji.textContent = cfg.emoji;
+                trapStep.textContent = cfg.step;
+                trapTitle.textContent = cfg.title;
+                trapSub.textContent = '';
+                trapPrimaryBtn.textContent = cfg.good;
+                trapSecondaryBtn.textContent = cfg.bad;
+                trapSecondaryBtn.classList.remove('hidden');
+                return;
+            }
+
+            if (trapStage === 'countdown') {
+                countdownIdx = 0;
+                trapEmoji.textContent = '⏳';
+                trapStep.textContent = isKorean ? '카운트다운' : 'Contador';
+                trapTitle.textContent = countdownValues[0];
+                trapSub.textContent = isKorean ? '살짝만 기다려줘...' : 'Un poquito lento...';
+                trapPrimaryBtn.textContent = isKorean ? '바로 넘기기' : 'Saltar';
+
+                countdownTimer = setInterval(() => {
+                    countdownIdx++;
+                    if (countdownIdx < countdownValues.length) {
+                        trapTitle.textContent = countdownValues[countdownIdx];
+                    } else {
+                        stopCountdown();
+                        setTrapStage('stillThere');
+                        renderTrapStage();
+                    }
+                }, 420);
+            } else if (trapStage === 'stillThere') {
+                trapEmoji.textContent = '👀';
+                trapStep.textContent = isKorean ? '확인' : 'Checkpoint';
+                trapTitle.textContent = isKorean ? '아직 거기 있어? 👀' : '¿Aún estás allí? 👀';
+                trapSub.textContent = '';
+                trapPrimaryBtn.textContent = isKorean ? '응, 당연하지' : 'Sip, obvio';
+                trapSecondaryBtn.textContent = isKorean ? '아니, 나 이미 갔어' : 'Nop, ya me fui';
+                trapSecondaryBtn.classList.remove('hidden');
+            } else if (trapStage === 'bye') {
+                trapEmoji.textContent = '👋';
+                trapStep.textContent = isKorean ? '종료' : 'Cerrando';
+                trapTitle.textContent = isKorean ? '오키, 잘 가' : 'Oki, chau';
+                trapSub.textContent = isKorean ? '다시 열면 여기서부터 이어서 보여줄게.' : 'Cuando vuelvas a abrir, retomo aquí.';
+                trapPrimaryBtn.classList.add('hidden');
+                setTimeout(() => {
+                    if (trapStage === 'bye') {
+                        trapStage = returnStageAfterBye;
+                        closeTrapModal();
+                    }
+                }, 1200);
+            } else if (trapStage === 'thanks') {
+                trapEmoji.textContent = '🫰';
+                trapStep.textContent = isKorean ? '거의 다 왔어' : 'Ya casi';
+                trapTitle.textContent = isKorean ? 'ㅋㅋ 참아줘서 고마워, 받아!' : 'Jsjs Gracias por aguantarme, Toma';
+                trapSub.textContent = '';
+                trapPrimaryBtn.textContent = isKorean ? '선물 보기 🎁' : 'Abrir regalo 🎁';
+            }
+        }
+
+        trapPrimaryBtn.addEventListener('click', () => {
+            const cfg = (isKorean ? trapConfigKO : trapConfigES)[trapStage];
+            if (cfg) {
+                setTrapStage(cfg.next);
+            } else if (trapStage === 'countdown') {
+                setTrapStage('stillThere');
+            } else if (trapStage === 'stillThere') {
+                setTrapStage('thanks');
+            } else if (trapStage === 'thanks') {
+                openGiftModalDirect();
+                return;
+            }
+            renderTrapStage();
+        });
+
+        trapSecondaryBtn.addEventListener('click', () => {
+            if (trapConfigES[trapStage] || trapStage === 'stillThere') {
+                triggerBadAnswer(trapStage);
+            }
+        });
+
+        // Modal regalo
+        const giftModal = document.getElementById('giftModal');
+        document.getElementById('giftBtn').addEventListener('click', async () => {
+            const saved = localStorage.getItem(TRAP_STORAGE_KEY);
+            trapStage = saved || 'ask1';
+            returnStageAfterBye = trapStage;
+            renderTrapStage();
+            trapModal.classList.remove('hidden');
+            trapModal.classList.add('flex');
             if (!isPlaying) await loadAndPlayTrack(currentTrackIndex, true);
         });
         function closeGiftModal() {
