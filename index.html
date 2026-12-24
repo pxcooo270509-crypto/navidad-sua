@@ -855,13 +855,14 @@
                 return;
             }
 
-            if (trapStage === 'countdown') {
+           if (trapStage === 'countdown') {
                 countdownIdx = 0;
                 trapEmoji.textContent = '⏳';
                 trapStep.textContent = isKorean ? '카운트다운' : 'Contador';
                 trapTitle.textContent = countdownValues[0];
                 trapSub.textContent = isKorean ? '살짝만 기다려줘...' : 'Un poquito lento...';
-                trapPrimaryBtn.textContent = isKorean ? '바로 넘기기' : 'Saltar';
+                trapPrimaryBtn.classList.add('hidden');
+                trapSecondaryBtn.classList.add('hidden');
 
                 countdownTimer = setInterval(() => {
                     countdownIdx++;
@@ -872,7 +873,8 @@
                         setTrapStage('stillThere');
                         renderTrapStage();
                     }
-                }, 1200);
+                }, 900);
+            }
             } else if (trapStage === 'stillThere') {
                 trapEmoji.textContent = '👀';
                 trapStep.textContent = isKorean ? '확인' : 'Checkpoint';
