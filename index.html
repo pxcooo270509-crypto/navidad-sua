@@ -85,7 +85,7 @@
             transform: translateY(0) scale(1);
         }
 
-        /* Intro tipo sobre / carta */
+        /* Intro tipo carta / sobre */
         #introOverlay {
             position: fixed;
             inset: 0;
@@ -402,7 +402,7 @@
         </main>
     </div>
 
-    <!-- Modal Trampa (5 avisos + contador lento + checkpoint) -->
+    <!-- Modal Trampa (5 avisos + contador lento sin saltar) -->
     <div id="trapModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4" onclick="closeTrapModal()">
         <div class="parchment-card gift-pop-card rounded-2xl max-w-sm w-full p-6 text-center relative" onclick="event.stopPropagation()">
             <div id="trapEmoji" class="text-4xl mb-2">👀</div>
@@ -434,15 +434,15 @@
 
             <div class="space-y-2.5 text-left mb-4">
                 <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
-                    <code id="code1" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">None</code>
-                    <button type="button" onclick="copyCode('None', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                    <code id="code1" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">NONE5</code>
+                    <button type="button" onclick="copyCode('none', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
                         Copiar
                     </button>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 bg-white/80 border border-amber-800/20 rounded-xl px-3 py-2">
-                    <code id="code2" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">None</code>
-                    <button type="button" onclick="copyCode('None', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
+                    <code id="code2" class="text-xs sm:text-sm font-mono font-bold text-stone-800 select-all">NONE</code>
+                    <button type="button" onclick="copyCode('none', this)" class="px-3 py-1 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 text-xs font-semibold shrink-0 cursor-pointer transition">
                         Copiar
                     </button>
                 </div>
@@ -634,7 +634,7 @@
         }
 
         async function copyBothCodes(btn) {
-            const text = 'None';
+            const text = 'none';
             const ok = await copyTextToClipboard(text);
             if (!btn) return;
             const prev = btn.textContent;
@@ -645,7 +645,7 @@
         // Playlist de 3 canciones en loop al 50% + notificación
         const playlist = [
             { src: './assets/musica.mp3', title: 'Eres tu - Gonzalo Genek' },
-            { src: './assets/musica2.mp3', title: "Aquel Nap ZzZz - Rauw Alejandro" },
+            { src: './assets/musica2.mp3', title: "Hecha Pa' Mí - Grupo Frontera" },
             { src: './assets/musica3.mp3', title: 'El Burrito de Belen' }
         ];
 
@@ -770,8 +770,7 @@
             }, 680);
         });
 
-        // Modal Trampa (5 avisos + contador lento + checkpoint)
-        const TRAP_STORAGE_KEY = 'navidad_sua_trap_stage_v2';
+        // Modal Trampa (5 avisos + contador lento sin saltar, sin localStorage)
         const countdownValues = ['3', '2', '1', '0.9', '0.8', '0.7', '0.6', '0.5', '0.4', '0.3', '0.2', '0.1'];
 
         const trapModal = document.getElementById('trapModal');
@@ -798,14 +797,12 @@
             ask5: { emoji: '🥺', step: '안내 5', title: '알겠어, 근데 화내지 마 🥺', good: '안 화내, 보여줘 🫰', bad: '이미 화났어', next: 'countdown' }
         };
 
-        let trapStage = localStorage.getItem(TRAP_STORAGE_KEY) || 'ask1';
-        let returnStageAfterBye = trapStage;
+        let trapStage = 'ask1';
         let countdownTimer = null;
         let countdownIdx = 0;
 
         function setTrapStage(stage) {
             trapStage = stage;
-            if (stage !== 'bye') localStorage.setItem(TRAP_STORAGE_KEY, stage);
         }
 
         function stopCountdown() {
@@ -822,18 +819,14 @@
         }
 
         function openGiftModalDirect() {
-            localStorage.removeItem(TRAP_STORAGE_KEY);
             trapStage = 'ask1';
-            returnStageAfterBye = 'ask1';
             closeTrapModal();
             giftModal.classList.remove('hidden');
             giftModal.classList.add('flex');
             launchGiftBurst();
         }
 
-        function triggerBadAnswer(currentStage) {
-            returnStageAfterBye = currentStage;
-            localStorage.setItem(TRAP_STORAGE_KEY, currentStage);
+        function triggerBadAnswer() {
             trapStage = 'bye';
             renderTrapStage();
         }
@@ -855,7 +848,7 @@
                 return;
             }
 
-           if (trapStage === 'countdown') {
+            if (trapStage === 'countdown') {
                 countdownIdx = 0;
                 trapEmoji.textContent = '⏳';
                 trapStep.textContent = isKorean ? '카운트다운' : 'Contador';
@@ -874,7 +867,6 @@
                         renderTrapStage();
                     }
                 }, 900);
-            }
             } else if (trapStage === 'stillThere') {
                 trapEmoji.textContent = '👀';
                 trapStep.textContent = isKorean ? '확인' : 'Checkpoint';
@@ -887,11 +879,11 @@
                 trapEmoji.textContent = '👋';
                 trapStep.textContent = isKorean ? '종료' : 'Cerrando';
                 trapTitle.textContent = isKorean ? '오키, 잘 가' : 'Oki, chau';
-                trapSub.textContent = isKorean ? '다시 열면 여기서부터 이어서 보여줄게.' : 'Cuando vuelvas a abrir, retomo aquí.';
+                trapSub.textContent = isKorean ? '다시 열면 처음부터 시작할게.' : 'Cuando vuelvas a abrir, empezamos de nuevo.';
                 trapPrimaryBtn.classList.add('hidden');
                 setTimeout(() => {
                     if (trapStage === 'bye') {
-                        trapStage = returnStageAfterBye;
+                        trapStage = 'ask1';
                         closeTrapModal();
                     }
                 }, 1200);
@@ -908,8 +900,6 @@
             const cfg = (isKorean ? trapConfigKO : trapConfigES)[trapStage];
             if (cfg) {
                 setTrapStage(cfg.next);
-            } else if (trapStage === 'countdown') {
-                setTrapStage('stillThere');
             } else if (trapStage === 'stillThere') {
                 setTrapStage('thanks');
             } else if (trapStage === 'thanks') {
@@ -921,16 +911,14 @@
 
         trapSecondaryBtn.addEventListener('click', () => {
             if (trapConfigES[trapStage] || trapStage === 'stillThere') {
-                triggerBadAnswer(trapStage);
+                triggerBadAnswer();
             }
         });
 
         // Modal regalo
         const giftModal = document.getElementById('giftModal');
         document.getElementById('giftBtn').addEventListener('click', async () => {
-            const saved = localStorage.getItem(TRAP_STORAGE_KEY);
-            trapStage = saved || 'ask1';
-            returnStageAfterBye = trapStage;
+            trapStage = 'ask1';
             renderTrapStage();
             trapModal.classList.remove('hidden');
             trapModal.classList.add('flex');
